@@ -1,0 +1,48 @@
+# Changelog
+
+# NIRUSYS 0.1.0
+
+The first release: a retro system monitor for NIRUX, as an extra.
+
+- Full window with nine panels (CPU, memory, disks, network, GPU, sensors,
+  battery, processes, system) under a header with host name, distribution,
+  kernel, NIRUX version, window manager, uptime, load, clock, ISO week and
+  the date the operating system was installed.
+- A retro console look in the live NIRUX theme colours: framed panels with
+  numbered pixel-font headings, phosphor graphs with a glow, scanlines, a
+  scrolling grid, a per-graph scale and a peak marker, a blinking cursor,
+  a heartbeat trace and a CRT rule under the header.
+- CPU: per-core bars, frequencies and sparklines, total and iowait graph,
+  user, system, iowait, irq and steal, context switches and interrupts per
+  second, governor, temperature.
+- Memory: used, cache, buffers and available, swap, zram with its
+  compression ratio, pressure stall information, a graph.
+- Disks: usage of every real file system, read and write graphs per disk,
+  busy time, drive temperatures, SMART health when smartctl works without
+  root, or the line of the NIRUX weekly checkup.
+- Network: receive and send graphs per interface, addresses, Wi-Fi SSID,
+  band, signal and bit rates (nl80211), Tailscale state and your own
+  computers.
+- GPU: Intel (i915 and xe, busy estimated from RC6), AMD (amdgpu) and
+  NVIDIA (nvidia-smi, every 5 s while shown).
+- Sensors (every hwmon chip with labels), battery (draw, time left, health,
+  cycles), the busiest processes by CPU and by memory, and the system
+  panel (pending updates from NIRUBAR, failed systemd or runit services,
+  the last NIRUX update, install and boot dates).
+- The install date from the birth time of `/` and other witnesses
+  (lost+found, machine-id, the Debian installer logs, pacman.log, the xbps
+  database), the earliest plausible one, with its source on hover.
+- Widget mode (`--widget`): a narrow column on the desktop, below other
+  windows, on every workspace. Mini mode (`--mini`): one strip.
+- 24 hours of history at one-minute resolution in a 68 KiB file, shown
+  with `h`.
+- Alerts as desktop notifications when a threshold is crossed, with
+  hysteresis and a cooldown (on by default: a file system at 95 % and the
+  CPU at 95 °C).
+- Frugal: one main thread on a timer and one worker for everything slow,
+  files kept open and read with pread, no allocation while sampling or
+  drawing, only changed panels redrawn, scrolling graphs that draw one new
+  column, nothing drawn while hidden.
+- Tests: unit tests for every parser and the history, scales, birth date,
+  configuration, alerts and the graph cache, and `tests/xvfb.sh` end to
+  end in a private Xvfb with a fake /proc and /sys.

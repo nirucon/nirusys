@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="phosphor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8aa87e" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#8aa87e" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="18" fill="#2b362c"/>
+  <rect x="12" y="12" width="104" height="104" rx="5" fill="#060906"/>
+  <g stroke="#1d261e" stroke-width="1">
+    <line x1="12" y1="38" x2="116" y2="38"/>
+    <line x1="12" y1="64" x2="116" y2="64"/>
+    <line x1="12" y1="90" x2="116" y2="90"/>
+    <line x1="47" y1="12" x2="47" y2="116"/>
+    <line x1="82" y1="12" x2="82" y2="116"/>
+  </g>
+  <path d="M12 86 L24 80 L32 84 L42 62 L50 70 L60 40 L68 58 L78 50 L88 74 L98 66 L108 72 L116 68 L116 116 L12 116 Z" fill="url(#phosphor)"/>
+  <path d="M12 86 L24 80 L32 84 L42 62 L50 70 L60 40 L68 58 L78 50 L88 74 L98 66 L108 72 L116 68" fill="none" stroke="#d8ded2" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="#060906" opacity="0.35">
+    <rect x="12" y="15" width="104" height="2"/><rect x="12" y="23" width="104" height="2"/>
+    <rect x="12" y="31" width="104" height="2"/><rect x="12" y="47" width="104" height="2"/>
+    <rect x="12" y="55" width="104" height="2"/><rect x="12" y="71" width="104" height="2"/>
+    <rect x="12" y="79" width="104" height="2"/><rect x="12" y="95" width="104" height="2"/>
+    <rect x="12" y="103" width="104" height="2"/><rect x="12" y="111" width="104" height="2"/>
+  </g>
+  <rect x="12" y="12" width="104" height="104" rx="5" fill="none" stroke="#8aa87e" stroke-width="2"/>
+  <rect x="98" y="20" width="8" height="12" fill="#8aa87e"/>
+</svg>

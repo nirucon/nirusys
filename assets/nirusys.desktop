@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=NIRUSYS
+GenericName=System Monitor
+Comment=A retro system monitor: CPU, memory, disks, network, GPU, sensors and more
+Exec=nirusys
+Icon=nirusys
+Terminal=false
+Categories=System;Monitor;
+Keywords=system;monitor;cpu;memory;disk;network;gpu;sensors;battery;conky;
+StartupNotify=false
+StartupWMClass=nirusys
+Actions=widget;mini;
+
+[Desktop Action widget]
+Name=NIRUSYS widget
+Exec=nirusys --widget
+
+[Desktop Action mini]
+Name=NIRUSYS mini strip
+Exec=nirusys --mini
