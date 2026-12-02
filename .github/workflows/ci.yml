@@ -30,7 +30,7 @@ jobs:
       - name: End-to-end GUI test
         run: NIRUSYS_TEST_LOG="$RUNNER_TEMP/xvfb-trace.log" sh tests/xvfb.sh target/release/nirusys 99
       - name: Shell scripts
-        run: bash -n install.sh && bash -n uninstall.sh && sh -n tests/xvfb.sh && python3 -m py_compile tests/fake-root.py
+        run: bash -n install.sh && bash -n uninstall.sh && bash -n tools/bundle.sh && sh -n tests/xvfb.sh && python3 -m py_compile tests/fake-root.py
       - name: Keep the GUI trace of a failed run
         if: failure()
         uses: actions/upload-artifact@v4

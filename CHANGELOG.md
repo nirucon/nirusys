@@ -1,5 +1,19 @@
 # Changelog
 
+# NIRUSYS 0.1.1
+
+Prebuilt.
+
+- Every release now carries a prebuilt x86_64 Linux bundle,
+  `nirusys-VERSION-x86_64-linux.tar.gz` with its `.sha256`. It is built on
+  Debian 12 and needs glibc 2.36 or newer (Debian 12 and 13, Arch, Void
+  glibc). NIRUX installs it in seconds instead of building with cargo.
+- `./install.sh --prebuilt DIR` installs an unpacked bundle after checking
+  every file against its MANIFEST, with the same files and steps as before.
+  Plain `./install.sh` still builds from source.
+- `tools/bundle.sh` makes the bundle; the release workflow runs it for
+  every tag.
+
 # NIRUSYS 0.1.0
 
 The first release: a retro system monitor for NIRUX, as an extra.

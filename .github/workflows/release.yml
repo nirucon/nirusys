@@ -1,42 +1,59 @@
-name: release
-
-# A pushed tag vX.Y.Z is tested and published as a GitHub release with the
-# notes from CHANGELOG.md. There is no binary: install.sh builds NIRUSYS
-# from the source archive on each computer (that archive is what
-# `nirux extras install nirusys` pins).
-
+name: Release
+# A v* tag builds the prebuilt x86_64 Linux bundle that NIRUX installs
+# (tools/bundle.sh) and publishes it with its .sha256 as release assets.
+# Run by hand (workflow_dispatch) it builds and checks without publishing.
 on:
   push:
-    tags: ["v*"]
-
+    tags: ['v*']
+  workflow_dispatch:
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
 permissions:
   contents: write
-
 jobs:
-  release:
+  bundle:
     runs-on: ubuntu-latest
+    # Debian 12 is the glibc baseline (2.36): one bundle runs on Debian 12
+    # and 13, Arch and Void (glibc). Nothing is kept as an Actions artifact;
+    # the bundle goes to the release only.
+    container: rust:1-bookworm
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Test dependencies
+      - name: Trust the checkout (the container runs as root)
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Build the bundle
+        run: bash tools/bundle.sh dist
+      - name: The tag names this version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: test -f "dist/nirusys-${GITHUB_REF_NAME#v}-x86_64-linux.tar.gz"
+      - name: Install into a temporary home as a user, then uninstall
         run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb xdotool x11-utils python3 fonts-dejavu-core fontconfig
-      - name: Check the tag matches Cargo.toml
+          useradd -m tester
+          D=$(ls -d "$PWD"/dist/*-x86_64-linux)
+          chmod -R a+rX dist
+          runuser -u tester -- env HOME=/home/tester bash "$D/install.sh" --prebuilt "$D" --no-deps
+          runuser -u tester -- env HOME=/home/tester /home/tester/.local/bin/nirusys --version
+          runuser -u tester -- env HOME=/home/tester bash "$D/uninstall.sh"
+          test ! -e /home/tester/.local/bin/nirusys
+      - name: Release notes from CHANGELOG.md
+        if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
-          test "v$version" = "$GITHUB_REF_NAME"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-      - name: Test
-        run: cargo test --locked
-      - name: Build and run the GUI test
-        run: |
-          cargo build --release --locked
-          target/release/nirusys --version | grep -qx "NIRUSYS $VERSION"
-          sh tests/xvfb.sh target/release/nirusys 99
+          v=${GITHUB_REF_NAME#v}
+          awk -v v="$v" '
+            /^#+ / { n = match($0, /^#+/) ? RLENGTH : 0
+                     if (on && n <= level) exit
+                     if (!on && index($0, v)) { on = 1; level = n; next } }
+            on' CHANGELOG.md > notes.md
+          printf '\nPrebuilt for x86_64 Linux (glibc %s or newer): `%s`. NIRUX installs it after checking its SHA-256.\n' \
+            "$(awk '$1 == "glibc" {print $2}' dist/*-x86_64-linux/MANIFEST)" "$(basename dist/*.tar.gz)" >> notes.md
+          cat notes.md
       - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          notes="$(awk -v h="# NIRUSYS $VERSION" '$0==h{f=1;next} /^# NIRUSYS /{f=0} f' CHANGELOG.md)"
-          gh release create "$GITHUB_REF_NAME" --title "NIRUSYS $VERSION" --notes "$notes"
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: notes.md
+          make_latest: true
+          files: |
+            dist/*.tar.gz
+            dist/*.tar.gz.sha256
