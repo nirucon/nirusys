@@ -1,5 +1,15 @@
 # Changelog
 
+# NIRUSYS 0.1.2
+
+- The window toolkit (canvas, text, pixel font, theme, window and event
+  loop) now comes from NIRUKIT 0.1.0, the crate shared by the NIRUX GUI
+  apps, instead of a copy of its own. A fix there reaches every app at
+  once. The window looks the same pixel for pixel (checked with golden
+  images in three themes).
+- One X connection at the start instead of two (the screen size and the
+  window share it).
+
 # NIRUSYS 0.1.1
 
 Prebuilt.

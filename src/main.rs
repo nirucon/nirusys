@@ -40,6 +40,7 @@ Usage:
 Settings: ~/.config/nirusys/config.toml. Press ? in the window for every key.";
 
 fn main() {
+    nirukit::app::init("nirusys");
     let started = std::time::Instant::now();
     let mut mode = draw::Mode::Full;
     for a in std::env::args().skip(1) {
@@ -68,7 +69,13 @@ fn main() {
             }
         }
     }
-    let screen = gui::shell::screen_size().unwrap_or((1920, 1080));
+    // One connection for the screen size and the window: a second connect
+    // costs as much as the rest of the start.
+    let conn = x11rb::connect(None).ok();
+    let screen = conn
+        .as_ref()
+        .map(|(c, n)| gui::x::screen_of(c, *n))
+        .unwrap_or((1920, 1080));
     let mut a = app::SysApp::new(mode, screen);
     let opts = gui::shell::Opts {
         title: "NIRUSYS",
@@ -78,6 +85,9 @@ fn main() {
         min: (240, 26),
         kind: a.kind(),
         icon: gui::icons,
+        watch: Vec::new(),
+        claim: None,
+        conn,
     };
     if let Err(e) = gui::shell::run(&mut a, opts, started) {
         eprintln!("nirusys: {e}");
