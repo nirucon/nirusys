@@ -1,7 +1,8 @@
 # Changelog
 
-# Unreleased
+# NIRUSYS 0.1.3
 
+- Built on NIRUKIT 0.5.0 (was 0.1.0), the shared toolkit of the NIRUX GUI apps.
 - Releases also publish the program, its desktop entry and icon as separate assets
   with `SHA256SUMS` over every asset and a `nirux-app` descriptor, so
   NIRUX can stage the app into a program generation and update it with
