@@ -1,5 +1,18 @@
 # Changelog
 
+# NIRUSYS 0.2.0 (Unreleased, p5-kit)
+
+- The NIRUX key standard (NIRUKIT 0.6.0 `keys`): the keys are read from
+  one key table and the help screen is drawn from the same table, so the
+  two cannot drift apart. New: `Ctrl+W` quits, as in every NIRUX app.
+  Every key works as before, also with Shift, Ctrl or Alt held as it did
+  (`Q` quits, `Ctrl+G` toggles the glow).
+- The help lists `PgUp`, `PgDn`, `Home` and `End` one by one, and is as
+  wide as its lines (the mouse line no longer runs past the frame).
+- Golden images: main window, widget and mini strip in three themes match
+  within the clock and uptime digits; the help (three themes) changed as
+  intended.
+
 # NIRUSYS 0.1.3
 
 - Built on NIRUKIT 0.5.0 (was 0.1.0), the shared toolkit of the NIRUX GUI apps.

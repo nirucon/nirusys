@@ -2,6 +2,7 @@
 mod app;
 mod draw;
 mod gui;
+mod keymap;
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::Ordering;

@@ -155,9 +155,12 @@ nirusys --version
 | `g` / `s` | Glow / scanlines on or off |
 | `r` | Read the configuration again |
 | `PgUp` `PgDn` `Home` `End`, wheel | Scroll when the panels do not fit |
-| `?` or `F1` | All keys |
+| `?` or `F1` | All keys (the help is drawn from the same table the keys are read with) |
 | `Esc` | Close the help |
-| `q` or `Ctrl+Q` | Quit |
+| `Ctrl+Q`, `Ctrl+W` or `q` | Quit |
+
+The keys follow the NIRUX key standard from NIRUKIT's `keys` (`?`/`F1`
+help, `Esc` closes the top layer, `Ctrl+Q`/`Ctrl+W` quit).
 
 The widget and the mini strip take no keyboard focus; they have no keys.
 Collapsed panels and the live or 24-hour choice are remembered.

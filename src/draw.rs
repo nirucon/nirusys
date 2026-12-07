@@ -1664,25 +1664,16 @@ pub fn mini(p: &mut Painter, cx: &mut Ctx, r: Rect, s: &mut String) -> i32 {
 
 // ------------------------------------------------------------------ help
 
-pub const KEYS: &[(&str, &str)] = &[
-    ("1 … 9, 0", "collapse or expand panel 1 … 10"),
-    ("a / c", "expand / collapse every panel"),
-    ("h", "live graphs or the last 24 hours"),
-    ("t", "°C or °F"),
-    ("g", "glow on or off"),
-    ("s", "scanlines on or off"),
-    ("r", "read the configuration again"),
-    ("PgUp / PgDn, wheel", "scroll when the panels do not fit"),
-    ("mouse", "hover for exact values; click a title to collapse"),
-    ("? or F1", "this help"),
-    ("Esc", "close the help"),
-    ("q or Ctrl+Q", "quit"),
-];
-
-pub fn help(p: &mut Painter, win: Rect, s: &mut String) {
+/// The help screen: `rows` are the key table's lines (and the mouse's).
+pub fn help(p: &mut Painter, win: Rect, s: &mut String, rows: &[(String, &str)]) {
     let c = *p.c;
-    let w = 520.min(win.w - 20);
-    let h = (KEYS.len() as i32 * (p.line_h() + 2) + 110).min(win.h - 20);
+    // The second column starts where the widest keys end (at least where
+    // it always did).
+    let kw = rows.iter().map(|(k, _)| p.tw(k)).max().unwrap_or(0);
+    let vx = (kw + 16).max(166);
+    let vw = rows.iter().map(|(_, v)| p.tw(v)).max().unwrap_or(0);
+    let w = (24 + vx + vw + 24).max(520).min(win.w - 20);
+    let h = (rows.len() as i32 * (p.line_h() + 2) + 110).min(win.h - 20);
     let r = Rect::new(win.x + (win.w - w) / 2, win.y + (win.h - h) / 2, w, h);
     if !p.sees(r) {
         return;
@@ -1700,9 +1691,9 @@ pub fn help(p: &mut Painter, win: Rect, s: &mut String) {
     let sw = p.small_w(s);
     p.small_text(r.x + (r.w - sw) / 2, y, s, c.muted);
     y += 22;
-    for (k, v) in KEYS {
+    for (k, v) in rows {
         p.text(r.x + 24, y, k, c.accent);
-        p.text(r.x + 190, y, v, c.fg);
+        p.text(r.x + 24 + vx, y, v, c.fg);
         y += p.line_h() + 2;
     }
     y += 8;

@@ -7,6 +7,7 @@ use crate::gui::shell::{trace_on, App, Frame, Geometry, KeyEv, Mouse, Redraw};
 use crate::gui::text::{Size, Text};
 use crate::gui::theme::Theme;
 use crate::gui::x::Pointer;
+use crate::keymap::Act;
 use nirusys::alerts::Alerts;
 use nirusys::config::{self, Config, Corner};
 use nirusys::monitor::{Monitor, Wants};
@@ -27,6 +28,9 @@ pub struct SysApp {
     zones: Vec<Zone>,
     caches: Vec<(draw::Src, crate::gui::paint::GraphCache)>,
     pscratch: String,
+    /// The key table (NIRUKIT's key standard) and the help drawn from it.
+    keys: nirukit::keys::Keymap<Act>,
+    help_rows: Vec<(String, &'static str)>,
     alerts: Alerts,
     next: Instant,
     visible: bool,
@@ -161,6 +165,8 @@ impl SysApp {
             zones: Vec::with_capacity(64),
             caches: Vec::with_capacity(16),
             pscratch: String::with_capacity(64),
+            keys: crate::keymap::keymap(),
+            help_rows: crate::keymap::help_rows(&crate::keymap::keymap()),
             alerts: Alerts::default(),
             visible: false,
             pending: Vec::with_capacity(16),
@@ -837,6 +843,7 @@ impl App for SysApp {
                         &mut p,
                         Rect::new(0, 0, self.ui.width, self.ui.height),
                         &mut s,
+                        &self.help_rows,
                     );
                 }
             }
@@ -854,23 +861,25 @@ impl App for SysApp {
     }
 
     fn key(&mut self, k: &KeyEv) -> Redraw {
-        let ch = k.ch.map(|c| c.to_ascii_lowercase());
-        if k.ctrl && ch == Some('q') {
-            self.quit = true;
-            return Redraw::None;
-        }
         if trace_on() {
             eprintln!("trace|key|{:#x}", k.sym);
         }
-        match (k.sym, ch) {
-            (0xffbe, _) | (_, Some('?')) => {
+        let Some(act) = crate::keymap::lookup(&self.keys, k) else {
+            return Redraw::None;
+        };
+        match act {
+            Act::Quit => {
+                self.quit = true;
+                Redraw::None
+            }
+            Act::Help => {
                 self.ui.help = !self.ui.help;
                 if trace_on() {
                     eprintln!("trace|help|{}", self.ui.help);
                 }
                 Redraw::Full
             }
-            (0xff1b, _) => {
+            Act::Close => {
                 if self.ui.help {
                     self.ui.help = false;
                     Redraw::Full
@@ -878,11 +887,8 @@ impl App for SysApp {
                     Redraw::None
                 }
             }
-            (_, Some('q')) => {
-                self.quit = true;
-                Redraw::None
-            }
-            (_, Some(d @ '0'..='9')) if !k.shift || d.is_ascii_digit() => {
+            Act::Panel => {
+                let d = k.ch.filter(char::is_ascii_digit).unwrap_or('1');
                 let i = if d == '0' {
                     9
                 } else {
@@ -890,8 +896,8 @@ impl App for SysApp {
                 };
                 self.toggle(i)
             }
-            (_, Some('a')) | (_, Some('c')) => {
-                let v = ch == Some('c');
+            Act::ExpandAll | Act::CollapseAll => {
+                let v = act == Act::CollapseAll;
                 if self.ui.mode == Mode::Full {
                     self.ui.collapsed.fill(v);
                     self.save_state();
@@ -900,7 +906,7 @@ impl App for SysApp {
                 }
                 Redraw::Full
             }
-            (_, Some('h')) => {
+            Act::History => {
                 self.ui.day = !self.ui.day;
                 if trace_on() {
                     eprintln!("trace|day|{}", self.ui.day);
@@ -909,27 +915,26 @@ impl App for SysApp {
                 self.mark_all();
                 Redraw::Full
             }
-            (_, Some('t')) => {
+            Act::Units => {
                 self.ui.fahrenheit = !self.ui.fahrenheit;
                 Redraw::Full
             }
-            (_, Some('g')) => {
+            Act::Glow => {
                 self.cfg.glow = !self.cfg.glow;
                 Redraw::Full
             }
-            (_, Some('s')) => {
+            Act::Scanlines => {
                 self.cfg.scanlines = !self.cfg.scanlines;
                 Redraw::Full
             }
-            (_, Some('r')) => {
+            Act::Reload => {
                 self.reload();
                 Redraw::Full
             }
-            (0xff55, _) => self.scroll_by(-self.ui.height * 3 / 4),
-            (0xff56, _) => self.scroll_by(self.ui.height * 3 / 4),
-            (0xff50, _) => self.scroll_by(-100_000),
-            (0xff57, _) => self.scroll_by(100_000),
-            _ => Redraw::None,
+            Act::PageUp => self.scroll_by(-self.ui.height * 3 / 4),
+            Act::PageDown => self.scroll_by(self.ui.height * 3 / 4),
+            Act::Top => self.scroll_by(-100_000),
+            Act::Bottom => self.scroll_by(100_000),
         }
     }
 
