@@ -1,6 +1,6 @@
 # Changelog
 
-# NIRUSYS 0.2.0 (Unreleased, p5-kit)
+# NIRUSYS 0.2.0 (2026-12-07)
 
 - The NIRUX key standard (NIRUKIT 0.6.0 `keys`): the keys are read from
   one key table and the help screen is drawn from the same table, so the
