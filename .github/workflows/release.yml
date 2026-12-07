@@ -1,6 +1,9 @@
 name: Release
 # A v* tag builds the prebuilt x86_64 Linux bundle that NIRUX installs
-# (tools/bundle.sh) and publishes it with its .sha256 as release assets.
+# (tools/bundle.sh) and publishes it with its .sha256 as release assets,
+# together with the per-file assets of dist/release (the program and its
+# files, nirux-app, and SHA256SUMS over every asset) that NIRUX stages as
+# an app of a program generation and can update with deltas.
 # Run by hand (workflow_dispatch) it builds and checks without publishing.
 on:
   push:
@@ -27,6 +30,8 @@ jobs:
       - name: The tag names this version
         if: startsWith(github.ref, 'refs/tags/v')
         run: test -f "dist/nirusys-${GITHUB_REF_NAME#v}-x86_64-linux.tar.gz"
+      - name: Check the bundle and the per-file assets
+        run: bash tools/bundle.sh --check dist && cat dist/release/SHA256SUMS
       - name: Install into a temporary home as a user, then uninstall
         run: |
           useradd -m tester
@@ -45,7 +50,7 @@ jobs:
                      if (on && n <= level) exit
                      if (!on && index($0, v)) { on = 1; level = n; next } }
             on' CHANGELOG.md > notes.md
-          printf '\nPrebuilt for x86_64 Linux (glibc %s or newer): `%s`. NIRUX installs it after checking its SHA-256.\n' \
+          printf '\nPrebuilt for x86_64 Linux (glibc %s or newer): `%s`, and the same program and files as separate assets listed in `SHA256SUMS` (with the `nirux-app` descriptor). NIRUX installs them after checking their SHA-256.\n' \
             "$(awk '$1 == "glibc" {print $2}' dist/*-x86_64-linux/MANIFEST)" "$(basename dist/*.tar.gz)" >> notes.md
           cat notes.md
       - name: Publish
@@ -54,6 +59,6 @@ jobs:
         with:
           body_path: notes.md
           make_latest: true
-          files: |
-            dist/*.tar.gz
-            dist/*.tar.gz.sha256
+          # The bundle, its .sha256 and the per-file assets, all listed in
+          # SHA256SUMS (older NIRUX installers still take the bundle).
+          files: dist/release/*

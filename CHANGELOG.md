@@ -1,5 +1,14 @@
 # Changelog
 
+# Unreleased
+
+- Releases also publish the program, its desktop entry and icon as separate assets
+  with `SHA256SUMS` over every asset and a `nirux-app` descriptor, so
+  NIRUX can stage the app into a program generation and update it with
+  zstd deltas. The prebuilt bundle and its `.sha256` are still published
+  for older NIRUX installers; `tools/bundle.sh` builds and checks both and
+  packs the bundle with normalised file modes.
+
 # NIRUSYS 0.1.2
 
 - The window toolkit (canvas, text, pixel font, theme, window and event

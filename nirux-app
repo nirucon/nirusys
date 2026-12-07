@@ -1,0 +1,6 @@
+# What NIRUX stages for nirusys as an app of a program generation (nirux
+# docs/design/gui-generations.md). Each source is a release asset listed in
+# SHA256SUMS; tools/bundle.sh publishes them and checks this file against them.
+bin nirusys
+desktop nirusys.desktop
+icon nirusys.svg

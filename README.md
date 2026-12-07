@@ -90,6 +90,12 @@ downloaded bundle yourself, unpack it and run
 `./install.sh --prebuilt .` in its folder. The steps below build from
 source.
 
+Every release also publishes the program, its desktop entry and icon as separate
+assets, a `nirux-app` file that tells NIRUX what each one is, and
+`SHA256SUMS` over all assets. Newer NIRUX versions install these into a
+program generation and update them with small deltas; the bundle stays for
+older ones.
+
 ### With NIRUX
 
 ```sh
