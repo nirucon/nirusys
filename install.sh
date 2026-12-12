@@ -165,5 +165,5 @@ printf "%s✓%s Desktop entry %s\n" "$G" "$N" "$APPS/nirusys.desktop"
 command -v notify-send >/dev/null 2>&1 || command -v gdbus >/dev/null 2>&1 || \
   printf "%sNote:%s no notify-send or gdbus: alerts will not show (libnotify-bin, libnotify).\n" "$Y" "$N"
 command -v fc-match >/dev/null 2>&1 || \
-  printf "%sNote:%s no fc-match (fontconfig): the DejaVu Sans Mono fallback is used.\n" "$Y" "$N"
+  printf "%sNote:%s no fc-match (fontconfig): the DejaVu Sans Mono fallback is used instead of Nirufont.\n" "$Y" "$N"
 printf "\nRun: nirusys   (nirusys --widget for the desktop column, nirusys --mini for the strip)\n"

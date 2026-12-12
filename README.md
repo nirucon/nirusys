@@ -78,7 +78,8 @@ conky), and a one-line mini strip.
 - Linux with an X11 session (Debian, Arch or Void, as NIRUX).
 - For building: Rust 1.85 or newer and a C compiler (for linking).
 - Optional, each adds a little: `notify-send` or `gdbus` (alerts),
-  `fc-match` (the theme font; DejaVu Sans Mono otherwise), `tailscale`,
+  `fc-match` (the theme font, Nirufont Mono when it is installed, else
+  JetBrains Mono; DejaVu Sans Mono otherwise), `tailscale`,
   `smartctl`, `nvidia-smi`, `systemctl` (systemd systems).
 
 ## Installation
